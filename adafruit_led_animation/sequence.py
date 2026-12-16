@@ -33,7 +33,9 @@ from adafruit_led_animation.color import BLACK
 from . import MS_PER_SECOND, monotonic_ms
 
 try:
-    from typing import Any, Callable, Optional
+    from typing import Any, Callable, Optional, Union
+
+    from circuitpython_typing.led import FillBasedColorUnion
 except ImportError:
     pass
 
@@ -161,7 +163,7 @@ class AnimationSequence:
         else:
             self.next()
 
-    def activate(self, index: Any) -> None:
+    def activate(self, index: Union[int, str]) -> None:
         """
         Activates a specific animation.
         """
@@ -213,18 +215,18 @@ class AnimationSequence:
         return self._members[self._current]
 
     @property
-    def color(self) -> Any:
+    def color(self) -> Optional[FillBasedColorUnion]:
         """
         Use this property to change the color of all animations in the sequence.
         """
         return self._color
 
     @color.setter
-    def color(self, color: Any) -> None:
+    def color(self, color: FillBasedColorUnion) -> None:
         self._color = color
         self.current_animation.color = color
 
-    def fill(self, color: Any) -> None:
+    def fill(self, color: FillBasedColorUnion) -> None:
         """
         Fills the current animation with a color.
         """

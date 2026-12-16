@@ -30,7 +30,15 @@ import random
 from adafruit_led_animation.animation import Animation
 
 try:
-    from typing import Any, Optional
+    from typing import TYPE_CHECKING, Optional, Sequence, Union
+
+    from circuitpython_typing.led import FillBasedColorUnion
+
+    if TYPE_CHECKING:
+        from adafruit_pixelbuf import PixelBuf
+
+        from adafruit_led_animation.grid import PixelGrid
+        from adafruit_led_animation.helper import PixelMap
 except ImportError:
     pass
 
@@ -51,12 +59,12 @@ class Sparkle(Animation):
 
     def __init__(
         self,
-        pixel_object: Any,
+        pixel_object: Union["PixelBuf", "PixelMap", "PixelGrid"],
         speed: float,
-        color: Any,
+        color: FillBasedColorUnion,
         num_sparkles: int = 1,
         name: Optional[str] = None,
-        mask: Any = None,
+        mask: Optional[Sequence[int]] = None,
     ) -> None:
         if len(pixel_object) < 2:
             raise ValueError("Sparkle needs at least 2 pixels")
@@ -74,7 +82,7 @@ class Sparkle(Animation):
         self._pixels = []
         super().__init__(pixel_object, speed, color, name=name)
 
-    def _set_color(self, color: Any) -> None:
+    def _set_color(self, color: FillBasedColorUnion) -> None:
         half_color = tuple(color[rgb] // 4 for rgb in range(len(color)))
         dim_color = tuple(color[rgb] // 10 for rgb in range(len(color)))
         for pixel in range(len(self.pixel_object)):
@@ -86,17 +94,17 @@ class Sparkle(Animation):
         self._dim_color = dim_color
         self._sparkle_color = color
 
-    def _random_in_mask(self):
+    def _random_in_mask(self) -> int:
         if len(self._mask) == 0:
             return random.randint(0, (len(self.pixel_object) - 1))
         return self._mask[random.randint(0, (len(self._mask) - 1))]
 
-    def draw(self):
+    def draw(self) -> None:
         self._pixels = [self._random_in_mask() for _ in range(self._num_sparkles)]
         for pixel in self._pixels:
             self.pixel_object[pixel] = self._sparkle_color
 
-    def after_draw(self):
+    def after_draw(self) -> None:
         self.show()
         for pixel in self._pixels:
             self.pixel_object[pixel % self._num_pixels] = self._half_color

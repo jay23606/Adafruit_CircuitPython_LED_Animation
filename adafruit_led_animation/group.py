@@ -33,6 +33,8 @@ from adafruit_led_animation.animation import Animation
 
 try:
     from typing import Any, Callable, Optional
+
+    from circuitpython_typing.led import FillBasedColorUnion
 except ImportError:
     pass
 
@@ -164,18 +166,18 @@ class AnimationGroup:
         return ret
 
     @property
-    def color(self) -> Any:
+    def color(self) -> Optional[FillBasedColorUnion]:
         """
         Use this property to change the color of all members of the animation group.
         """
         return None
 
     @color.setter
-    def color(self, color: Any) -> None:
+    def color(self, color: FillBasedColorUnion) -> None:
         for item in self._members:
             item.color = color
 
-    def fill(self, color: Any) -> None:
+    def fill(self, color: FillBasedColorUnion) -> None:
         """
         Fills all pixel objects in the group with a color.
         """

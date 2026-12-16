@@ -30,7 +30,13 @@ from adafruit_led_animation.animation import Animation
 from adafruit_led_animation.color import BLACK, colorwheel
 
 try:
-    from typing import Any, Optional
+    from typing import TYPE_CHECKING, Iterator, Optional, Union
+
+    if TYPE_CHECKING:
+        from adafruit_pixelbuf import PixelBuf
+
+        from adafruit_led_animation.grid import PixelGrid
+        from adafruit_led_animation.helper import PixelMap
 except ImportError:
     pass
 
@@ -53,7 +59,7 @@ class Rainbow(Animation):
 
     def __init__(
         self,
-        pixel_object: Any,
+        pixel_object: Union["PixelBuf", "PixelMap", "PixelGrid"],
         speed: float,
         period: float = 5,
         step: float = 1,
@@ -69,7 +75,7 @@ class Rainbow(Animation):
         if precompute_rainbow:
             self.generate_rainbow()
 
-    def generate_rainbow(self):
+    def generate_rainbow(self) -> None:
         """Generates the rainbow."""
         self.colors = []
         i = 0
@@ -79,7 +85,7 @@ class Rainbow(Animation):
 
     on_cycle_complete_supported = True
 
-    def _color_wheel_generator(self):
+    def _color_wheel_generator(self) -> Iterator[None]:
         period = int(self._period * MS_PER_SECOND)
 
         num_pixels = len(self.pixel_object)
@@ -121,10 +127,10 @@ class Rainbow(Animation):
             else:
                 self.pixel_object[i : i + num] = self.colors[wheel_index : wheel_index + num]
 
-    def draw(self):
+    def draw(self) -> None:
         next(self._generator)
 
-    def reset(self):
+    def reset(self) -> None:
         """
         Resets the animation.
         """

@@ -31,7 +31,15 @@ __repo__ = "https://github.com/adafruit/Adafruit_CircuitPython_LED_Animation.git
 from adafruit_led_animation import MS_PER_SECOND, monotonic_ms
 
 try:
-    from typing import Any, Callable, List, Optional
+    from typing import TYPE_CHECKING, Any, Callable, List, Optional, Union
+
+    from circuitpython_typing.led import FillBasedColorUnion
+
+    if TYPE_CHECKING:
+        from adafruit_pixelbuf import PixelBuf
+
+        from adafruit_led_animation.grid import PixelGrid
+        from adafruit_led_animation.helper import PixelMap
 except ImportError:
     pass
 
@@ -45,9 +53,9 @@ class Animation:
 
     def __init__(
         self,
-        pixel_object: Any,
+        pixel_object: Union["PixelBuf", "PixelMap", "PixelGrid"],
         speed: float,
-        color: Any,
+        color: FillBasedColorUnion,
         peers: Optional[List["Animation"]] = None,
         paused: bool = False,
         name: Optional[str] = None,
@@ -72,7 +80,7 @@ class Animation:
         self.cycle_count = 0
         """Number of animation cycles completed."""
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"<{self.__class__.__name__}: {self.name}>"
 
     def animate(self, show: bool = True) -> bool:
@@ -110,7 +118,7 @@ class Animation:
         self._next_update = now + self._speed_ms
         return True
 
-    def draw(self):
+    def draw(self) -> None:
         """
         Animation subclasses must implement draw() to render the animation sequence.
         Animations should not call show(), as animate() will do so, after after_draw().
@@ -118,20 +126,20 @@ class Animation:
         """
         raise NotImplementedError()
 
-    def after_draw(self):
+    def after_draw(self) -> None:
         """
         Animation subclasses may implement after_draw() to do operations after the main draw()
         is called.
         """
 
-    def show(self):
+    def show(self) -> None:
         """
         Displays the updated pixels.  Called during animates with changes.
         """
         self.pixel_object.show()
 
     @property
-    def peers(self):
+    def peers(self) -> List["Animation"]:
         """
         Get the animation's peers.  Peers are drawn, then shown together.
         """
@@ -146,14 +154,14 @@ class Animation:
         if peer_list is not None:
             self._peers = [self] + list(peer_list)
 
-    def freeze(self):
+    def freeze(self) -> None:
         """
         Stops the animation until resumed.
         """
         self._paused = True
         self._time_left_at_pause = max(0, monotonic_ms() - self._next_update)
 
-    def resume(self):
+    def resume(self) -> None:
         """
         Resumes the animation.
         """
@@ -161,7 +169,7 @@ class Animation:
         self._time_left_at_pause = 0
         self._paused = False
 
-    def fill(self, color: Any) -> None:
+    def fill(self, color: FillBasedColorUnion) -> None:
         """
         Fills the pixel object with a color.
         """
@@ -169,21 +177,21 @@ class Animation:
         self.pixel_object.show()
 
     @property
-    def color(self):
+    def color(self) -> FillBasedColorUnion:
         """
         The current color.
         """
         return self._color
 
     @color.setter
-    def color(self, color: Any) -> None:
+    def color(self, color: FillBasedColorUnion) -> None:
         if self._color == color:
             return
         if isinstance(color, int):
             color = (color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF)
         self._set_color(color)
 
-    def _set_color(self, color: Any) -> None:
+    def _set_color(self, color: FillBasedColorUnion) -> None:
         """
         Called after the color is changed, which includes at initialization.
         Override as needed.
@@ -191,7 +199,7 @@ class Animation:
         self._color = color
 
     @property
-    def speed(self):
+    def speed(self) -> float:
         """
         The animation speed in fractional seconds.
         """
@@ -201,7 +209,7 @@ class Animation:
     def speed(self, seconds: float) -> None:
         self._speed_ms = int(seconds * MS_PER_SECOND)
 
-    def on_cycle_complete(self):
+    def on_cycle_complete(self) -> None:
         """
         Called by some animations when they complete an animation cycle.
         Animations that support cycle complete notifications will have X property set to False.
@@ -221,7 +229,7 @@ class Animation:
         """
         self._also_notify.append(callback)
 
-    def reset(self):
+    def reset(self) -> None:
         """
         Resets the animation sequence.
         """

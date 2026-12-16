@@ -35,7 +35,12 @@ __repo__ = "https://github.com/adafruit/Adafruit_CircuitPython_LED_Animation.git
 from adafruit_led_animation.color import BLACK, GREEN, calculate_intensity, colorwheel
 
 try:
-    from typing import Any, List, Optional
+    from typing import TYPE_CHECKING, Any, List, Optional
+
+    from circuitpython_typing.led import FillBasedColorUnion
+
+    if TYPE_CHECKING:
+        from adafruit_led_animation.grid import PixelGrid
 except ImportError:
     pass
 
@@ -54,12 +59,12 @@ class Rain(Animation):
 
     def __init__(
         self,
-        grid_object: Any,
+        grid_object: "PixelGrid",
         speed: float,
-        color: Any,
+        color: FillBasedColorUnion,
         count: int = 1,
         length: int = 3,
-        background: Any = BLACK,
+        background: FillBasedColorUnion = BLACK,
         name: Optional[str] = None,
     ) -> None:
         self._count = count
@@ -68,7 +73,7 @@ class Rain(Animation):
         self._raindrops = []
         super().__init__(grid_object, speed, color, name=name)
 
-    def draw(self):
+    def draw(self) -> None:
         # Move raindrops down
         keep = []
         for raindrop in self._raindrops:
@@ -105,11 +110,11 @@ class RainbowRain(Rain):
 
     def __init__(
         self,
-        grid_object: Any,
+        grid_object: "PixelGrid",
         speed: float,
         count: int = 1,
         length: int = 3,
-        background: Any = BLACK,
+        background: FillBasedColorUnion = BLACK,
         name: Optional[str] = None,
     ) -> None:
         super().__init__(grid_object, speed, BLACK, count, length, background, name)
@@ -129,12 +134,12 @@ class MatrixRain(Rain):
 
     def __init__(
         self,
-        grid_object: Any,
+        grid_object: "PixelGrid",
         speed: float,
-        color: Any = GREEN,
+        color: FillBasedColorUnion = GREEN,
         count: int = 1,
         length: int = 6,
-        background: Any = (0, 32, 0),
+        background: FillBasedColorUnion = (0, 32, 0),
         name: Optional[str] = None,
     ) -> None:
         super().__init__(grid_object, speed, color, count, length, background, name)

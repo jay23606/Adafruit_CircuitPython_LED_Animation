@@ -30,7 +30,15 @@ from adafruit_led_animation.animation import Animation
 from adafruit_led_animation.color import BLACK, calculate_intensity
 
 try:
-    from typing import Any, Optional
+    from typing import TYPE_CHECKING, Optional, Union
+
+    from circuitpython_typing.led import FillBasedColorUnion
+
+    if TYPE_CHECKING:
+        from adafruit_pixelbuf import PixelBuf
+
+        from adafruit_led_animation.grid import PixelGrid
+        from adafruit_led_animation.helper import PixelMap
 except ImportError:
     pass
 
@@ -56,10 +64,10 @@ class Comet(Animation):
 
     def __init__(
         self,
-        pixel_object: Any,
+        pixel_object: Union["PixelBuf", "PixelMap", "PixelGrid"],
         speed: float,
-        color: Any,
-        background_color: Any = BLACK,
+        color: FillBasedColorUnion,
+        background_color: FillBasedColorUnion = BLACK,
         tail_length: int = 0,
         reverse: bool = False,
         bounce: bool = False,
@@ -91,40 +99,40 @@ class Comet(Animation):
 
     on_cycle_complete_supported = True
 
-    def _set_color(self, color: Any) -> None:
+    def _set_color(self, color: FillBasedColorUnion) -> None:
         self._comet_colors = [self._background_color]
         for n in range(self._tail_length):
             self._comet_colors.append(calculate_intensity(color, n * self._color_step + 0.05))
         self._computed_color = color
 
     @property
-    def reverse(self):
+    def reverse(self) -> bool:
         """
         Whether the animation is reversed
         """
         return self._reverse
 
     @reverse.setter
-    def reverse(self, value):
+    def reverse(self, value: bool) -> None:
         self._reverse = value
         self._direction = -1 if self._reverse else 1
 
     @property
-    def ring(self):
+    def ring(self) -> bool:
         """
         Ring mode.
         """
         return self._ring
 
     @ring.setter
-    def ring(self, value):
+    def ring(self, value: bool) -> None:
         if self.bounce and value:
             raise ValueError("Cannot combine bounce and ring mode")
         self._ring = value
         self._left_side = 0 if value else -self._tail_length
         self.reset()
 
-    def draw(self):
+    def draw(self) -> None:
         colors = self._comet_colors
         if self.reverse:
             colors = reversed(colors)
@@ -161,7 +169,7 @@ class Comet(Animation):
 
             self.cycle_complete = True
 
-    def reset(self):
+    def reset(self) -> None:
         """
         Resets to the first state.
         """

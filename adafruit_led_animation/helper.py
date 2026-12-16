@@ -28,7 +28,14 @@ Implementation Notes
 import math
 
 try:
-    from typing import Any, Callable
+    from typing import TYPE_CHECKING, Any, Callable, Union
+
+    from circuitpython_typing.led import FillBasedColorUnion
+
+    if TYPE_CHECKING:
+        from adafruit_pixelbuf import PixelBuf
+
+        from adafruit_led_animation.grid import PixelGrid
 except ImportError:
     pass
 
@@ -106,7 +113,12 @@ class PixelMap:
 
     """
 
-    def __init__(self, strip: Any, pixel_ranges: Any, individual_pixels: bool = False) -> None:
+    def __init__(
+        self,
+        strip: Union["PixelBuf", "PixelMap", "PixelGrid"],
+        pixel_ranges: Any,
+        individual_pixels: bool = False,
+    ) -> None:
         self._pixels = strip
         self._ranges = pixel_ranges
 
@@ -126,7 +138,7 @@ class PixelMap:
     def __repr__(self) -> str:
         return "[" + ", ".join([str(self[x]) for x in range(self.n)]) + "]"
 
-    def _set_pixels(self, index: int, val: Any) -> None:
+    def _set_pixels(self, index: int, val: FillBasedColorUnion) -> None:
         for pixel in self._ranges[index]:
             self._pixels[pixel] = val
 
@@ -172,7 +184,7 @@ class PixelMap:
     def brightness(self, brightness: float) -> None:
         self._pixels.brightness = min(max(brightness, 0.0), 1.0)
 
-    def fill(self, color: Any) -> None:
+    def fill(self, color: FillBasedColorUnion) -> None:
         """
         Fill the used pixel ranges with color.
 
@@ -201,7 +213,11 @@ class PixelMap:
 
     @classmethod
     def vertical_lines(
-        cls, pixel_object: Any, width: int, height: int, gridmap: Callable[[int, int], int]
+        cls,
+        pixel_object: Union["PixelBuf", "PixelMap", "PixelGrid"],
+        width: int,
+        height: int,
+        gridmap: Callable[[int, int], int],
     ) -> "PixelMap":
         """
         Generate a PixelMap of horizontal lines on a strip arranged in a grid.
@@ -230,7 +246,11 @@ class PixelMap:
 
     @classmethod
     def horizontal_lines(
-        cls, pixel_object: Any, width: int, height: int, gridmap: Callable[[int, int], int]
+        cls,
+        pixel_object: Union["PixelBuf", "PixelMap", "PixelGrid"],
+        width: int,
+        height: int,
+        gridmap: Callable[[int, int], int],
     ) -> "PixelMap":
         """
         Generate a PixelMap of horizontal lines on a strip arranged in a grid.
@@ -312,7 +332,9 @@ class PixelSubset(PixelMap):
         pixels.show()
     """
 
-    def __init__(self, pixel_object: Any, start: int, end: int) -> None:
+    def __init__(
+        self, pixel_object: Union["PixelBuf", "PixelMap", "PixelGrid"], start: int, end: int
+    ) -> None:
         super().__init__(
             pixel_object,
             pixel_ranges=[[n] for n in range(start, end)],
